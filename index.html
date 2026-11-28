@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Margin Line</title>
 <meta name="theme-color" content="#fffff8">
-<meta name="agate-version" content="2026.11.28-1407">
+<meta name="agate-version" content="2026.11.28-1421">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Margin Line">
@@ -3151,26 +3151,51 @@ header { view-transition-name: masthead; }
     var c = h("canvas", { class: "fin", "aria-label": "Finishing position each race; first place at the top" });
     var n = races.length, field = 22;
     races.forEach(function (r) { var x = r.Results[0]; field = Math.max(field, +x.grid || 0, +x.position || 0); });
-    schedDraw(function () {
+    // Drawn in two movements when it comes into view: the races line up as
+    // dots along the middle of the field (P11), right to left; then each
+    // drops or rises to where it finished, the line following, and the
+    // faint grid line fades in last.
+    var g1 = Math.min(45, 650 / Math.max(1, n)), P1 = g1 * n + 200, g2 = Math.min(35, 550 / Math.max(1, n)), MOVE = 650, P2 = P1 + g2 * n + MOVE, ALL = P2 + 350;
+    var ease = function (k) { k = Math.max(0, Math.min(1, k)); return k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; };
+    c.dataset.k = "fin:" + (view ? view.id : "") + ":" + detailSeq;
+    function drawAt() {
+      cancelAnimationFrame(c._raf);
+      var el = sinceSeen(c); drawFin(el);
+      if (seenAt.has(c.dataset.k) && el < ALL) c._raf = requestAnimationFrame(drawAt);
+    }
+    c._redraw = drawAt;
+    schedDraw(drawAt); revealCanvas(c, c.dataset.k);
+    function drawFin(el) {
       var sc = sizeCanvas(c); if (!sc) return;
       var g = sc.g, W = sc.w, H = sc.h, p = pal(), padL = 26, padR = 8, padT = 8, padB = 18;
       var X = function (i) { return padL + (n === 1 ? 0.5 : i / (n - 1)) * (W - padL - padR); }, Y = function (pos) { return padT + (pos - 1) / (field - 1) * (H - padT - padB); };
       g.font = "12px " + DATA; g.fillStyle = p.gray; g.textAlign = "right"; g.textBaseline = "middle";
       [1, 10, 20].forEach(function (pp) { if (pp > field) return; g.fillText("P" + pp, padL - 6, Y(pp)); g.strokeStyle = alpha(p.rule, 0.6); g.lineWidth = 1; g.beginPath(); g.moveTo(padL, Math.round(Y(pp)) + 0.5); g.lineTo(W - padR, Math.round(Y(pp)) + 0.5); g.stroke(); });
-      var line = function (get, style, w) {
-        g.strokeStyle = style; g.lineWidth = w; g.beginPath(); var on = false;
-        races.forEach(function (r, i) { var pos = get(r.Results[0]); if (!pos) { on = false; return; } if (!on) { g.moveTo(X(i), Y(pos)); on = true; } else g.lineTo(X(i), Y(pos)); });
-        g.stroke();
-      };
       var fin = function (x) { return /^\d+$/.test(x.positionText || "") ? +x.position : 0; };
-      line(function (x) { return +x.grid || 0; }, alpha(p.gray, 0.55), 1);
-      line(fin, col, 1.6);
-      races.forEach(function (r, i) {
-        var x = r.Results[0], pos = fin(x);
-        if (pos) { g.fillStyle = pos === 1 ? col : p.ink; g.beginPath(); g.arc(X(i), Y(pos), pos <= 3 ? 3.2 : 2.2, 0, Math.PI * 2); g.fill(); }
-        else { var cx = X(i), cy = H - padB + 8; g.strokeStyle = p.home; g.lineWidth = 1.4; g.beginPath(); g.moveTo(cx - 3, cy - 3); g.lineTo(cx + 3, cy + 3); g.moveTo(cx + 3, cy - 3); g.lineTo(cx - 3, cy + 3); g.stroke(); }
+      var midY = Y(Math.min(11, field)), floorY = H - padB + 8;
+      // where each race's dot is right now
+      var pts = races.map(function (r, i) {
+        var shown = el >= (n - 1 - i) * g1;                     // movement one: right to left
+        var k = ease((el - P1 - i * g2) / MOVE), pos = fin(r.Results[0]);   // movement two: to the finish
+        var to = pos ? Y(pos) : floorY;
+        return { shown: shown, x: X(i), y: midY + (to - midY) * k, pos: pos, k: k };
       });
-    });
+      // the faint line: where they started, once everything has landed
+      var ga = Math.max(0, Math.min(1, (el - P2) / 350));
+      if (ga > 0) {
+        g.strokeStyle = alpha(p.gray, 0.55 * ga); g.lineWidth = 1; g.beginPath(); var on0 = false;
+        races.forEach(function (r, i) { var gp = +r.Results[0].grid || 0; if (!gp) { on0 = false; return; } if (!on0) { g.moveTo(X(i), Y(gp)); on0 = true; } else g.lineTo(X(i), Y(gp)); });
+        g.stroke();
+      }
+      g.strokeStyle = col; g.lineWidth = 1.6; g.beginPath(); var on = false;
+      pts.forEach(function (q) { if (!q.shown || (!q.pos && q.k > 0.5)) { on = false; return; } if (!on) { g.moveTo(q.x, q.y); on = true; } else g.lineTo(q.x, q.y); });
+      g.stroke();
+      pts.forEach(function (q) {
+        if (!q.shown) return;
+        if (q.pos || q.k < 0.5) { var big = q.pos && q.pos <= 3 && q.k >= 1; g.fillStyle = q.pos === 1 && q.k >= 1 ? col : p.ink; g.beginPath(); g.arc(q.x, q.y, big ? 3.2 : 2.2, 0, Math.PI * 2); g.fill(); }
+        else { var cx = q.x, cy = q.y; g.strokeStyle = p.home; g.lineWidth = 1.4; g.beginPath(); g.moveTo(cx - 3, cy - 3); g.lineTo(cx + 3, cy + 3); g.moveTo(cx + 3, cy - 3); g.lineTo(cx - 3, cy + 3); g.stroke(); }
+      });
+    }
     return h("figure", { class: "stripf" }, [c, h("figcaption", { text: "Finishing position each race, first place at the top; the faint line is where they started. A cross on the floor is a race they didn't finish." })]);
   }
   function renderDriver(d) {
