@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Margin Line</title>
 <meta name="theme-color" content="#fffff8">
-<meta name="agate-version" content="2026.11.28-1353">
+<meta name="agate-version" content="2026.11.28-1357">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Margin Line">
@@ -406,6 +406,10 @@ table.mkt .pct { font-weight: 500; flex: none; }
 .racetop .standings { margin-top: 0; }
 @media (max-width: 900px) { .racetop { grid-template-columns: minmax(0, 1fr); } .racetop .trackbig { max-width: 300px; } }
 .racesessions { display: grid; gap: 30px; }
+.racefigs { margin-bottom: 30px; }
+.racefigs canvas { display: block; width: 100%; height: 220px; margin: 6px 0 4px; cursor: pointer; }
+.racefigs .cap { font-style: italic; color: var(--gray); font-size: 15px; margin: 0 0 18px; }
+@media (max-width: 560px) { .racefigs canvas.bleed { width: 100vw; margin-left: calc(50% - 50vw); } }
 .withslope { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 28px; align-items: start; }
 @media (max-width: 760px) { .withslope { grid-template-columns: minmax(0, 1fr); } }
 table.f1t { width: auto; min-width: min(100%, 420px); }
@@ -1487,9 +1491,49 @@ header { view-transition-name: masthead; }
         var got = await Promise.allSettled([getJSON(base + "results.json"), getJSON(base + "qualifying.json"), getJSON(base + "sprint.json")]);
         var pick = function (g, k) { return g.status === "fulfilled" ? ((((g.value.MRData || {}).RaceTable || {}).Races || [])[0] || {})[k] || [] : []; };
         out.race = pick(got[0], "Results"); out.qual = pick(got[1], "QualifyingResults"); out.sprint = pick(got[2], "SprintResults");
+        if (out.race.length) { out.yr = yr; out.round = r.round; }
       }
     } catch (e) {}
+    if (have && have.laps) out.laps = have.laps;
     jol[ev.id] = out; jolBusy[ev.id] = 0; render();
+    if (out.round && !out.laps) loadLaps(ev, out);
+  }
+  // Every lap of a finished race, and every pit stop. Jolpica hands laps
+  // out a hundred timings at a time and asks for gentle use (about four
+  // requests a second), so the pages come one after another, and a race,
+  // once fetched, is kept on the phone: it will never change.
+  var lapsBusy = {};
+  async function loadLaps(ev, out) {
+    var key = "ml:laps:" + out.yr + ":" + out.round;
+    if (lapsBusy[key]) return;
+    try { var kept = JSON.parse(localStorage.getItem(key) || "null"); if (kept && kept.v === 1) { out.laps = kept; renderDetail(); flushDraws(); return; } } catch (e) {}
+    lapsBusy[key] = 1;
+    try {
+      var base = JOL + out.yr + "/" + out.round + "/", timings = [], off = 0, total = 1;
+      while (off < total && off < 4000) {
+        var d = await getJSON(base + "laps.json?limit=100&offset=" + off), m = d.MRData || {};
+        total = +m.total || 0;
+        ((((m.RaceTable || {}).Races || [])[0] || {}).Laps || []).forEach(function (lp) {
+          (lp.Timings || []).forEach(function (t) { timings.push([+lp.number, t.driverId, +t.position, lapMs(t.time)]); });
+        });
+        off += 100;
+        if (off < total) await new Promise(function (r) { setTimeout(r, 280); });
+      }
+      var pd = await getJSON(base + "pitstops.json?limit=100");
+      var pits = ((((pd.MRData || {}).RaceTable || {}).Races || [])[0] || {}).PitStops || [];
+      var drv = {}, n = 0;
+      timings.forEach(function (t) {
+        var x = drv[t[1]] || (drv[t[1]] = { pos: [], ms: [] });
+        x.pos[t[0]] = t[2]; x.ms[t[0]] = t[3]; if (t[0] > n) n = t[0];
+      });
+      var laps = { v: 1, n: n, drv: drv, pits: pits.map(function (p) { return { id: p.driverId, lap: +p.lap, stop: +p.stop, dur: parseFloat(p.duration) || null }; }) };
+      if (n) { out.laps = laps; try { localStorage.setItem(key, JSON.stringify(laps)); } catch (e) {} }
+    } catch (e) {}
+    lapsBusy[key] = 0;
+    if (view && view.l && view.l.race) { renderDetail(); flushDraws(); }
+  }
+  function lapMs(t) {
+    var m = /^(?:(\d+):)?(\d+(?:\.\d+)?)$/.exec(String(t || "")); return m ? ((+m[1] || 0) * 60 + parseFloat(m[2])) * 1000 : null;
   }
   // A constructor's colour, from ESPN's standings, matched by name and muted
   // like the team colours.
@@ -2689,6 +2733,123 @@ header { view-transition-name: masthead; }
   }
 
   // F1 weekend page: every session, newest first, with its full order.
+  // ---- The race, lap by lap ----------------------------------------------
+  // Two pictures of one race. The lap chart: every car's position each
+  // lap, in team colour (the second car of a team dashed), from the grid
+  // on the left to the flag on the right; overtakes are crossings, rings
+  // are pit stops. Below it, the gap to the leader: how far behind each car
+  // ran, lap by lap, which shows pace that positions hide. Tap a car to
+  // pick it out in both.
+  var raceSel = null;
+  function raceCars(rows, laps) {
+    var seenTeam = {};
+    return rows.map(function (r) {
+      var id = (r.Driver || {}).driverId, team = (r.Constructor || {}).name || "", d = laps.drv[id];
+      if (!d) return null;
+      var second = !!seenTeam[team]; seenTeam[team] = 1;
+      var cum = [], t = 0;
+      for (var k = 1; k <= laps.n; k++) { if (d.ms[k] == null) break; t += d.ms[k]; cum[k] = t; }
+      return { id: id, code: (r.Driver || {}).code || id.slice(0, 3).toUpperCase(), col: teamColor(team) || pal().ink, dash: second,
+        grid: +r.grid || rows.length, fin: +r.position, done: /^finished$|lap/i.test(r.status || "") || !!(r.Time && r.Time.time),
+        pos: d.pos, cum: cum, last: cum.length - 1, pits: laps.pits.filter(function (p) { return p.id === id; }) };
+    }).filter(Boolean);
+  }
+  function carStroke(g, car, sel, w) {
+    var dim = sel && sel !== car.id;
+    g.strokeStyle = dim ? alpha(pal().gray, 0.35) : car.col;
+    g.lineWidth = sel === car.id ? w + 1.2 : w;
+    g.setLineDash(car.dash ? [5, 3] : []);
+  }
+  // Edge to edge on a phone: keep the labels inside the page's gutters.
+  function bleedPad(canvas, W, pad) {
+    if (!canvas.classList.contains("bleed") || W < window.innerWidth - 2) return;
+    var gut = Math.round(Math.max(window.innerWidth * 0.04, 16)); pad.l += gut - 4; pad.r += gut - 4;
+  }
+  function drawLapChart(canvas, cars, laps) {
+    var sc = sizeCanvas(canvas); if (!sc) return;
+    var g = sc.g, W = sc.w, H = sc.h, p = pal(), n = cars.length, N = laps.n;
+    var pad = { l: 40, r: 42, t: 18, b: 22 }; bleedPad(canvas, W, pad);
+    var rowH = (H - pad.t - pad.b) / n;
+    var X = function (lap) { return pad.l + lap / N * (W - pad.l - pad.r); }, Y = function (pos) { return pad.t + (pos - 0.5) * rowH; };
+    canvas._geo = { X: X, Y: Y, N: N, pad: pad, rowH: rowH };
+    g.font = "12px " + DATA; g.fillStyle = p.gray; g.textBaseline = "alphabetic"; g.textAlign = "left";
+    g.fillText("Grid", pad.l - 36, 12); g.textAlign = "right"; g.fillText("Flag", W - pad.r + 36, 12);
+    g.textAlign = "center";
+    var every = N > 40 ? 10 : 5;
+    for (var k = every; k < N; k += every) { g.fillText(String(k), X(k), H - 6); g.strokeStyle = alpha(p.rule, 0.6); g.lineWidth = 1; g.setLineDash([]); g.beginPath(); g.moveTo(Math.round(X(k)) + 0.5, pad.t - 4); g.lineTo(Math.round(X(k)) + 0.5, H - pad.b + 2); g.stroke(); }
+    g.fillText("lap", X(N), H - 6);
+    var order = cars.slice().sort(function (a, b) { return (raceSel === a.id) - (raceSel === b.id); });
+    order.forEach(function (car) {
+      carStroke(g, car, raceSel, 1.5); g.beginPath(); g.moveTo(X(0), Y(car.grid));
+      for (var k = 1; k <= car.last; k++) if (car.pos[k]) g.lineTo(X(k), Y(car.pos[k]));
+      g.stroke(); g.setLineDash([]);
+      if (!car.done && car.last >= 1) { g.fillStyle = p.gray; g.font = "11px " + DATA; g.textAlign = "left"; g.fillText("×", X(car.last) + 2, Y(car.pos[car.last]) + 4); }
+      car.pits.forEach(function (pt) { var y = car.pos[pt.lap]; if (!y) return; g.fillStyle = p.bg; g.strokeStyle = raceSel && raceSel !== car.id ? alpha(p.gray, 0.4) : car.col; g.lineWidth = 1.3; g.beginPath(); g.arc(X(pt.lap), Y(y), 2.6, 0, Math.PI * 2); g.fill(); g.stroke(); });
+    });
+    g.font = "12px " + DATA; g.textBaseline = "middle";
+    cars.forEach(function (car) {
+      var dim = raceSel && raceSel !== car.id;
+      g.fillStyle = dim ? p.gray : car.col; g.textAlign = "right"; g.fillText(car.code + " " + car.grid, pad.l - 5, Y(car.grid));
+      if (car.done && car.pos[car.last]) { g.textAlign = "left"; g.fillText(car.pos[car.last] + " " + car.code, X(car.last) + 5, Y(car.pos[car.last])); }
+    });
+  }
+  function drawGapChart(canvas, cars, laps) {
+    var sc = sizeCanvas(canvas); if (!sc) return;
+    var g = sc.g, W = sc.w, H = sc.h, p = pal(), N = laps.n, lead = [];
+    for (var k = 1; k <= N; k++) { var best = null; cars.forEach(function (c) { if (c.cum[k] != null && (best == null || c.cum[k] < best)) best = c.cum[k]; }); lead[k] = best; }
+    var fins = cars.filter(function (c) { return c.done && c.cum[c.last] != null && c.last === N; }).map(function (c) { return (c.cum[N] - lead[N]) / 1000; }).sort(function (a, b) { return a - b; });
+    var cap = Math.max(20, Math.min(120, Math.ceil(((fins[Math.min(9, fins.length - 1)] || 60) * 1.15) / 10) * 10));
+    var pad = { l: 40, r: 42, t: 12, b: 22 }; bleedPad(canvas, W, pad);
+    var X = function (lap) { return pad.l + lap / N * (W - pad.l - pad.r); }, Y = function (s) { return pad.t + Math.min(s, cap) / cap * (H - pad.t - pad.b); };
+    g.font = "12px " + DATA; g.fillStyle = p.gray; g.textAlign = "right"; g.textBaseline = "middle";
+    for (var sv = 0; sv <= cap; sv += cap > 60 ? 20 : 10) { g.fillText(sv ? "+" + sv + "s" : "leader", pad.l - 5, Y(sv)); g.strokeStyle = alpha(p.rule, sv ? 0.5 : 1); g.lineWidth = 1; g.beginPath(); g.moveTo(pad.l, Math.round(Y(sv)) + 0.5); g.lineTo(W - pad.r, Math.round(Y(sv)) + 0.5); g.stroke(); }
+    g.save(); g.beginPath(); g.rect(pad.l - 2, 0, W - pad.l - pad.r + 4, Y(cap) + 1); g.clip();
+    var order = cars.slice().sort(function (a, b) { return (raceSel === a.id) - (raceSel === b.id); });
+    order.forEach(function (car) {
+      carStroke(g, car, raceSel, 1.3); g.beginPath(); var st = false;
+      for (var k = 1; k <= car.last; k++) { if (car.cum[k] == null || lead[k] == null) continue; var y = Y((car.cum[k] - lead[k]) / 1000); if (!st) { g.moveTo(X(k), y); st = true; } else g.lineTo(X(k), y); }
+      g.stroke(); g.setLineDash([]);
+    });
+    g.restore();
+    // labels at the right for the cars that finished within the window, nudged apart
+    var labs = cars.filter(function (c) { return c.last === N && c.cum[N] != null && (c.cum[N] - lead[N]) / 1000 <= cap; })
+      .map(function (c) { return { c: c, y: Y((c.cum[N] - lead[N]) / 1000) }; }).sort(function (a, b) { return a.y - b.y; });
+    for (var i = 1; i < labs.length; i++) if (labs[i].y - labs[i - 1].y < 12) labs[i].y = labs[i - 1].y + 12;
+    g.textAlign = "left";
+    labs.forEach(function (lb) { g.fillStyle = raceSel && raceSel !== lb.c.id ? p.gray : lb.c.col; if (lb.y < H - 4) g.fillText(lb.c.code, W - pad.r + 5, lb.y); });
+    g.textAlign = "center"; g.textBaseline = "alphabetic"; g.fillStyle = p.gray;
+    var every = N > 40 ? 10 : 5;
+    for (var k2 = every; k2 < N; k2 += every) g.fillText(String(k2), X(k2), H - 6);
+    g.fillText("lap", X(N), H - 6);
+  }
+  function raceFigs(jr) {
+    if (!jr || !jr.laps || !jr.race.length) return null;
+    var cars = raceCars(jr.race, jr.laps), laps = jr.laps;
+    if (!cars.length) return null;
+    var lc = h("canvas", { class: "lapchart bleed", "aria-label": "Position of every car, lap by lap" });
+    var gc = h("canvas", { class: "gapchart bleed", "aria-label": "Gap to the leader, lap by lap" });
+    lc.style.height = Math.max(260, cars.length * 17 + 40) + "px";
+    function draw() { drawLapChart(lc, cars, laps); drawGapChart(gc, cars, laps); }
+    // tap a line (or a name) to follow that car; tap it again to let go
+    lc.addEventListener("click", function (e) {
+      var geo = lc._geo; if (!geo) return;
+      var r = lc.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+      var lap = Math.max(0, Math.min(geo.N, Math.round((x - geo.pad.l) / (r.width - geo.pad.l - geo.pad.r) * geo.N)));
+      var best = null, bd = 1e9;
+      cars.forEach(function (c) { var pos = lap === 0 ? c.grid : c.pos[Math.min(lap, c.last)] || null; if (!pos) return; var dd = Math.abs(geo.Y(pos) - y); if (dd < bd) { bd = dd; best = c; } });
+      raceSel = best && bd < geo.rowH && raceSel !== best.id ? best.id : null;
+      draw();
+    });
+    schedDraw(draw);
+    revealCanvas(lc, rvKey("lapchart"), "big"); revealCanvas(gc, rvKey("gapchart"), "lr");
+    var stops = laps.pits.length;
+    return h("section", { class: "tbox racefigs" }, [
+      h("h2", { text: "The race, lap by lap" }),
+      h("h3", { text: "Position" }), lc,
+      h("p", { class: "cap", text: "Every car's place each lap, grid on the left to the flag on the right, in team colour, a team's second car dashed. Crossings are overtakes; rings are pit stops (" + stops + " in all); × is a retirement. Tap a line to follow one car." }),
+      h("h3", { text: "Gap to the leader" }), gc,
+      h("p", { class: "cap", text: "Seconds behind whoever led at the end of each lap. Flat lines held pace with the leader; sudden closing across the field is a safety car." })]);
+  }
   function renderRace(d, l, ev) {
     var back = h("button", { class: "back", type: "button", text: "← All games", onclick: function () { location.hash = ""; } });
     if (!ev) { d.replaceChildren(back, h("p", { class: "dnote", text: "This weekend is no longer on F1's scoreboard." })); return; }
@@ -2698,6 +2859,7 @@ header { view-transition-name: masthead; }
         h("span", { class: "nm", text: "Formula 1" + (ev.example ? ", example" : "") }), h("span", { class: "big", style: "font-size:clamp(34px,6vw,52px)", text: ev.name || "Grand Prix" })])]),
       whereLine((currentSession(ev) || {}).media, null, ev.circuit ? [ev.circuit.name, ev.circuit.city, ev.circuit.country].filter(Boolean).join(", ") : null),
       h("div", { class: "racetop" }, [trackFig(ev, true), standingsBlock()]),
+      raceFigs(jol[ev.id]) || "",
       h("div", { class: "markets", id: "dmarkets" }),
       h("div", { class: "racesessions" }, ss.map(function (se) {
         return h("section", { class: "tbox" }, [
@@ -2855,23 +3017,38 @@ header { view-transition-name: masthead; }
     var c = h("canvas", { class: "strip", "aria-label": "Season, game by game: wins above the line, losses below, by margin" });
     var done = games.filter(function (g) { return g.state === "post" && g.us != null && g.them != null; });
     var hi = Math.max.apply(null, [1].concat(done.map(function (g) { return Math.abs(g.us - g.them); })));
-    schedDraw(function () {
+    // Each bar grows out of the line in turn, the season played back,
+    // when the strip scrolls into view.
+    var gap = Math.min(45, 1100 / Math.max(1, games.length)), BAR_MS = 360, total = gap * games.length + BAR_MS;
+    c.dataset.k = "season:" + (view && view.l ? view.l.key + ":" + view.id : "") + ":" + detailSeq;
+    function drawAt() {
+      cancelAnimationFrame(c._raf);
+      var el = sinceSeen(c);
+      drawStrip(el);
+      if (seenAt.has(c.dataset.k) && el < total) c._raf = requestAnimationFrame(drawAt);
+    }
+    c._redraw = drawAt;
+    schedDraw(drawAt); revealCanvas(c, c.dataset.k);
+    function drawStrip(el) {
       var sc = sizeCanvas(c); if (!sc) return;
       var g = sc.g, W = sc.w, H = sc.h, p = pal(), n = games.length || 1, step = W / n, bw = Math.max(2, Math.min(14, step * 0.62)), mid = Math.round(H / 2) + 0.5;
       g.strokeStyle = p.rule; g.lineWidth = 1; g.beginPath(); g.moveTo(0, mid); g.lineTo(W, mid); g.stroke();
       games.forEach(function (gm, i) {
         var x = step * i + (step - bw) / 2;
         if (gm.state === "post" && gm.us != null && gm.them != null) {
-          var m = gm.us - gm.them, hgt = Math.max(1.5, Math.abs(m) / hi * (H / 2 - 3));
+          var k = Math.max(0, Math.min(1, (el - i * gap) / BAR_MS)); if (k <= 0) return; k = 1 - Math.pow(1 - k, 3);
+          var m = gm.us - gm.them, hgt = Math.max(1.5, Math.abs(m) / hi * (H / 2 - 3)) * k;
           g.fillStyle = m > 0 ? col : m < 0 ? alpha(p.ink, 0.45) : p.gray;
           if (m >= 0) g.fillRect(x, mid - hgt, bw, hgt); else g.fillRect(x, mid, bw, hgt);
+        } else if (el < i * gap) {
+          return;
         } else if (gm.state === "in") {
           g.fillStyle = p.home; g.beginPath(); g.arc(x + bw / 2, mid, 3, 0, Math.PI * 2); g.fill();
         } else {
           g.strokeStyle = p.gray; g.beginPath(); g.moveTo(Math.round(x + bw / 2) + 0.5, mid - 3); g.lineTo(Math.round(x + bw / 2) + 0.5, mid + 3); g.stroke();
         }
       });
-    });
+    }
     var w = done.filter(function (g) { return g.us > g.them; }).length, lo = done.filter(function (g) { return g.us < g.them; }).length, d = done.length - w - lo;
     var diff = done.reduce(function (a, g) { return a + g.us - g.them; }, 0);
     return h("figure", { class: "stripf" }, [c, h("figcaption", { text: "The season, one bar a game: wins above the line in the team's colour, losses below in grey, each as long as its margin (longest " + hi + "). Ticks are games to come. " +

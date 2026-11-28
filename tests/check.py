@@ -133,6 +133,33 @@ DRVI = {"MRData": {"DriverTable": {"Drivers": [RR(1, "x", 0, 0, 0)["Results"][0]
 FONTCSS = ("@font-face{font-family:'EB Garamond';src:url(/fonts/EBGaramond%5Bwght%5D.ttf);font-weight:400 800}"
            "@font-face{font-family:'Source Serif 4';src:url(/fonts/SourceSerif4%5Bopsz,wght%5D.ttf);font-weight:200 900}")
 
+# An F1 race, finished: four cars, forty laps (two pages of Jolpica's
+# lap timings), two pit stops, one retirement.
+RACE_T = midnight + 60
+F1EV = {"events": [{"id": "701", "date": iso(RACE_T), "name": "Test Grand Prix", "competitions": [
+    {"id": "7011", "date": iso(RACE_T), "type": {"abbreviation": "Race"}, "status": {"type": {"state": "post", "shortDetail": "Final"}},
+     "competitors": [{"order": i + 1, "athlete": {"displayName": n, "abbreviation": ab}, "vehicle": {"manufacturer": t}} for i, (n, ab, t) in enumerate(
+        [("Kimi Antonelli", "ANT", "Mercedes"), ("George Russell", "RUS", "Mercedes"), ("Max Verstappen", "VER", "Red Bull"), ("Isack Hadjar", "HAD", "Racing Bulls")])]}]}]}
+RDAY = dt.datetime.fromtimestamp(RACE_T, ZoneInfo(TZ)).strftime("%Y-%m-%d")
+YR = RDAY[:4]
+F1SCHED = {"MRData": {"RaceTable": {"Races": [{"round": "22", "raceName": "Test Grand Prix", "date": RDAY}]}}}
+def _res(id, code, team, grid, pos, status, laps):
+    return {"position": str(pos), "grid": str(grid), "laps": str(laps), "status": status, "Driver": {"driverId": id, "code": code}, "Constructor": {"name": team}}
+F1RES = {"MRData": {"RaceTable": {"Races": [{"Results": [_res("antonelli", "ANT", "Mercedes", 2, 1, "Finished", 40), _res("russell", "RUS", "Mercedes", 1, 2, "Finished", 40),
+    _res("max_verstappen", "VER", "Red Bull", 4, 3, "Finished", 40), _res("hadjar", "HAD", "RB F1 Team", 3, 4, "Collision", 3)]}]}}}
+_T = []
+for lap in range(1, 41):
+    order = ["russell", "antonelli", "hadjar", "max_verstappen"] if lap < 10 else ["antonelli", "russell", "max_verstappen"]
+    if lap <= 3: order = ["russell", "antonelli", "hadjar", "max_verstappen"]
+    elif lap < 10: order = ["russell", "antonelli", "max_verstappen"]
+    for i, d in enumerate(order): _T.append((lap, d, i + 1, "1:%02d.%03d" % (30 + i, 100 * i + (20 if d == "russell" and lap >= 10 else 0))))
+def F1LAPS(off):
+    page = _T[off:off + 100]; laps = {}
+    for lap, d, pos, t in page: laps.setdefault(lap, []).append({"driverId": d, "position": str(pos), "time": t})
+    return {"MRData": {"total": str(len(_T)), "limit": "100", "offset": str(off), "RaceTable": {"Races": [{"Laps": [{"number": str(k), "Timings": v} for k, v in sorted(laps.items())]}]}}}
+F1PITS = {"MRData": {"RaceTable": {"Races": [{"PitStops": [{"driverId": "antonelli", "lap": "12", "stop": "1", "duration": "22.1"}, {"driverId": "russell", "lap": "14", "stop": "1", "duration": "23.0"}]}]}}}
+LAPREQS = []
+
 async def route(r):
     u = r.request.url
     if u.startswith("http://localhost:%d" % PORT): return await r.continue_()
@@ -152,6 +179,13 @@ async def route(r):
     elif "drivers/hadjar/driverStandings" in u: body = DRVS
     elif "drivers/hadjar.json" in u: body = DRVI
     elif "polymarket" in u: body = []
+    elif "racing/f1/scoreboard" in u: body = F1EV
+    elif "/laps.json" in u:
+        LAPREQS.append(u); import urllib.parse as _up; body = F1LAPS(int(_up.parse_qs(_up.urlparse(u).query).get("offset", ["0"])[0]))
+    elif "/pitstops.json" in u: body = F1PITS
+    elif ("/22/results.json" in u): body = F1RES
+    elif "/22/qualifying.json" in u or "/22/sprint.json" in u: body = {"MRData": {"RaceTable": {"Races": []}}}
+    elif u.endswith("/" + YR + ".json"): body = F1SCHED
     await r.fulfill(status=200, body=json.dumps(body), headers={"Access-Control-Allow-Origin": "*", "Content-Type": "application/json"})
 
 DRAWN_JS = "(sel) => { const c = document.querySelector(sel); if (!c || !c.width) return false; const d = c.getContext('2d').getImageData(0,0,c.width,c.height).data; for (let i = 3; i < d.length; i += 4) if (d[i]) return true; return false; }"
@@ -316,6 +350,21 @@ async def main():
             check("Maple Leafs on the power play" in hk[3] and "Bruins lead Maple Leafs 2–1 in the 2nd" in hk[3], "the live headlines know the power play (%r)" % hk[3])
             n = await pg.evaluate("document.documentElement.scrollWidth - innerWidth")
             check(n <= 0, "the hockey page can't be pushed sideways (%dpx)" % n)
+            await pg.close()
+            print("F1 race, phone")
+            pg, errs = await page(b, 393, "#game-f1-701", True)
+            check(not errs, "no script errors" + (": " + errs[0] if errs else ""))
+            try:
+                await pg.wait_for_function("(%s)('%s')" % (DRAWN_JS, "canvas.lapchart"), timeout=10000); await pg.wait_for_function("(%s)('%s')" % (DRAWN_JS, "canvas.gapchart"), timeout=3000); ok = True
+            except Exception: ok = False
+            check(ok, "the lap chart and the gap chart are drawn")
+            check(len(LAPREQS) == 2, "laps fetched a page at a time (%d pages)" % len(LAPREQS))
+            cap = await pg.evaluate("(document.querySelector('.racefigs') || {}).textContent || ''")
+            check("2 in all" in cap, "pit stops counted (%r)" % cap[-200:])
+            n = await pg.evaluate("document.documentElement.scrollWidth - innerWidth")
+            check(n <= 0, "the race page can't be pushed sideways (%dpx)" % n)
+            await pg.reload(); await pg.wait_for_timeout(2500)
+            check(len(LAPREQS) == 2, "a finished race's laps are kept on the phone, not fetched again (%d pages)" % len(LAPREQS))
             await pg.close()
             print("Live basketball game, phone")
             pg, errs = await page(b, 393, "#game-ncaam-501", True)
