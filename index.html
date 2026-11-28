@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Margin Line</title>
 <meta name="theme-color" content="#fffff8">
-<meta name="agate-version" content="2026.11.28-1421">
+<meta name="agate-version" content="2026.11.28-1438">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Margin Line">
@@ -286,6 +286,60 @@ td.mu .rec { font-weight: 400; color: var(--gray); font-size: 14px; margin-left:
   border-top: 2px solid var(--ink); border-bottom: 1px solid var(--ink); padding: 6px 0; }
 .dnews .win { overflow: hidden; }
 .dnews:empty { display: none; }
+/* baseball */
+.dbase { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; margin: 14px 0 4px; }
+.dbase .bcount, .dbase .bouts { display: grid; justify-items: start; }
+.dbase .bn { font-family: var(--data); font-size: 30px; line-height: 1; }
+.dbase .bl { font-style: italic; color: var(--gray); font-size: 14px; }
+.dbase .dots { display: flex; gap: 5px; height: 30px; align-items: center; }
+.dbase .dots i { width: 11px; height: 11px; border-radius: 50%; border: 1.4px solid var(--gray); }
+.dbase .dots i.on { background: var(--ink); border-color: var(--ink); }
+.dbase .bwho { display: grid; gap: 2px; font-size: 16px; color: var(--gray); }
+.dbase .bwho b { font-family: var(--data); font-weight: 500; color: var(--ink); }
+table.linescore { border-collapse: collapse; font-family: var(--data); font-size: 16px; margin: 16px 0 6px; font-variant-numeric: tabular-nums; }
+table.linescore th, table.linescore td { padding: 3px 7px; text-align: center; min-width: 14px; }
+table.linescore thead th { font-weight: 400; color: var(--gray); font-size: 13px; border-bottom: 1px solid var(--ink); }
+table.linescore th.tn { text-align: left; font-weight: 600; padding-right: 12px; }
+table.linescore td { color: var(--gray); }
+table.linescore td.r { color: var(--ink); font-weight: 600; }
+table.linescore .now { background: var(--hl, rgba(127,127,127,0.12)); }
+table.linescore .tot { border-left: 1px solid var(--ink); font-weight: 600; color: var(--ink); padding-left: 10px; }
+table.linescore .tot2 { color: var(--ink); }
+.dpitch h3, .dspray h3, .dcard h3 { font-weight: 400; font-size: 20px; margin: 30px 0 6px; }
+.dpitch h3 .c, .dspray h3 .c, .dcard h3 .c { letter-spacing: 0; font-style: italic; color: var(--gray); font-size: 15px; }
+.dpitch .bsub { margin: 18px 0 4px; font-weight: 600; font-family: var(--data); font-size: 15px; letter-spacing: 0.04em; }
+.pcard { padding: 10px 0 14px; border-top: 1px solid var(--rule); }
+.pcard .ph b { font-family: var(--data); font-weight: 500; font-size: 18px; margin-right: 8px; }
+.pcard .ph .pl { color: var(--gray); font-style: italic; font-size: 15px; }
+.pcard .pbody { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 16px; margin-top: 6px; align-items: start; }
+.pcard canvas.zone { width: 150px; height: 150px; display: block; }
+.pcard canvas.velo { width: 100%; height: 70px; display: block; }
+.pcard .mix { display: grid; gap: 1px; margin-top: 6px; }
+.pcard .mixr { display: grid; grid-template-columns: 96px minmax(0, 1fr) 38px 40px; gap: 8px; align-items: center; background: none; border: 0; padding: 2px 0; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.pcard .mixr.on .mk { text-decoration: underline; }
+.pcard .mk { font-size: 15px; font-style: italic; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pcard .mb { height: 6px; } .pcard .mb i { display: block; height: 100%; }
+.pcard .mp, .pcard .mv { font-family: var(--data); font-size: 14px; text-align: right; font-variant-numeric: tabular-nums; }
+.pcard .mv { color: var(--gray); }
+@media (max-width: 560px) { .pcard .pbody { grid-template-columns: 120px minmax(0, 1fr); gap: 12px; } .pcard canvas.zone { width: 120px; height: 130px; } .pcard .mixr { grid-template-columns: 78px minmax(0, 1fr) 34px 34px; gap: 6px; } }
+.sprays { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.sprayf { margin: 0; } .sprayf canvas { width: 100%; height: 210px; display: block; }
+.sprayf figcaption { font-size: 15px; color: var(--gray); font-style: italic; } .sprayf figcaption b { font-style: normal; font-family: var(--data); }
+@media (max-width: 560px) { .sprayf canvas { height: 160px; } }
+table.book { border-collapse: collapse; font-size: 14px; margin: 10px 0 18px; font-variant-numeric: tabular-nums; }
+table.book th, table.book td { padding: 3px 6px; border-bottom: 1px solid var(--rule); text-align: center; white-space: nowrap; }
+table.book thead th { font-weight: 400; color: var(--gray); font-size: 12px; border-bottom: 1px solid var(--ink); }
+table.book th.pl { text-align: left; font-family: var(--data); font-weight: 600; font-size: 14px; }
+table.book td.pl { text-align: left; font-family: var(--data); }
+table.book td.pl.sub { color: var(--gray); }
+table.book .ord { display: inline-block; width: 1.4em; color: var(--gray); font-size: 12px; }
+table.book .pos { color: var(--gray); font-style: italic; font-family: var(--serif); }
+table.book td.pa { font-family: var(--data); color: var(--gray); }
+table.book td.pa span + span { margin-left: 4px; }
+table.book td.pa .hit { font-weight: 700; }
+table.book td.pa .walk { color: var(--ink); }
+table.book .tot { border-left: 1px solid var(--ink); font-family: var(--data); }
+
 .dpress canvas { display: block; width: 100%; height: 190px; }
 .dnews .track { display: flex; width: max-content; }
 .dnews .win { animation: hl-fade 380ms ease both; }
@@ -710,6 +764,11 @@ header { view-transition-name: masthead; }
       // football: where the ball is. yardLine counts yards from the HOME goal line.
       sit: sit.yardLine != null && sit.possession ? { yl: +sit.yardLine, down: +sit.down || 0, dist: +sit.distance || 0, poss: String(sit.possession),
         rz: !!sit.isRedZone, text: sit.downDistanceText || "", short: sit.shortDownDistanceText || "" } : null,
+      // baseball, live: the count, the outs, who's on, who's up and who's throwing
+      bsit: sit.outs != null && (sit.balls != null || sit.onFirst != null) ? { b: +sit.balls || 0, s: +sit.strikes || 0, o: +sit.outs || 0,
+        on: [!!sit.onFirst, !!sit.onSecond, !!sit.onThird],
+        batter: ((sit.batter || {}).athlete || {}).shortName || "", pitcher: ((sit.pitcher || {}).athlete || {}).shortName || "",
+        pline: (sit.pitcher || {}).summary || "" } : null,
       teams: (c.competitors || []).map(function (x) {
         var tm = x.team || {}, rec = x.records || [];
         return { id: tm.id, abbr: tm.abbreviation, name: tm.shortDisplayName || tm.name, full: tm.displayName, score: x.score, color: tm.color, alt: tm.alternateColor, conf: tm.conferenceId,
@@ -785,13 +844,15 @@ header { view-transition-name: masthead; }
     // goals are key events. Basketball has too many to list.
     var plays = [], ta = 0, th = 0;
     var raw = (d.scoringPlays || []).length ? d.scoringPlays : (d.keyEvents || []).filter(function (e) { return e.scoringPlay; });
+    // baseball: the scoring plays are in the play by play (not the pitches)
+    if (l.sport === "baseball" && !raw.length) raw = (d.plays || []).filter(function (e) { return e.scoringPlay && e.text && e.summaryType !== "P"; });
     raw.forEach(function (pl) {
       var tid = String((pl.team || {}).id || ""), sd = side[tid], isHome = sd ? sd.home : null;
       var hasScore = pl.homeScore != null && pl.awayScore != null;
       if (!hasScore) { if (isHome === true) th++; else if (isHome === false) ta++; }
       var per = pl.period || {}, ck = pl.clock || {}, cv = ck.value != null ? +ck.value : null;
       if (l.sport === "hockey") { var em = /^(\d+):(\d+)/.exec(ck.displayValue || ""); if (em) cv = Math.max(0, l.len - (+em[1] * 60 + +em[2])); }   // hockey counts up
-      plays.push({ per: +per.number || 1, half: per.type || "", clock: cv, cd: ck.displayValue || "",
+      plays.push({ per: +per.number || 1, half: per.type || "", clock: cv, cd: ck.displayValue || "", o: pl.outs != null ? +pl.outs : null,
         side: isHome == null ? "" : isHome ? "home" : "away", text: pl.text || pl.shortText || ((pl.type || {}).text) || "",
         kind: (pl.scoringType || {}).displayName || ((pl.type || {}).text) || "",
         a: hasScore ? +pl.awayScore : ta, h: hasScore ? +pl.homeScore : th });
@@ -812,7 +873,11 @@ header { view-transition-name: masthead; }
       var m = /^(\d+):(\d+)(?:\.(\d+))?$/.exec(String((cv || {}).displayValue || "")), v = m ? +m[1] * 60 + +m[2] : (cv && cv.value != null ? +cv.value : null);
       return v != null && l.sport === "hockey" ? Math.max(0, l.len - v) : v;   // hockey's play clock counts up
     };
-    var at = function (pp) { var per = +((pp.period || {}).number) || 1, ck = clockSec(pp.clock); return ck == null ? null : progress(l, { state: "in", period: per, clock: ck, detail: "" }); };
+    var at = function (pp) {
+      var per = +((pp.period || {}).number) || 1;
+      if (l.innings) return (per - 1 + (/^bot/i.test((pp.period || {}).type || "") ? 0.5 : 0) + (pp.outs != null ? Math.min(3, +pp.outs) / 6 : 0.25)) / l.n;
+      var ck = clockSec(pp.clock); return ck == null ? null : progress(l, { state: "in", period: per, clock: ck, detail: "" });
+    };
     var sideOf = function (pp) { var t = side[String((pp.team || {}).id || "")]; return t ? (t.home ? "home" : "away") : ""; };
     // ESPN's own win chance, play by play: home's chance minus the visitors'.
     var byId = {}; all.forEach(function (pp) { byId[pp.id] = pp; });
@@ -863,6 +928,59 @@ header { view-transition-name: masthead; }
         hk.stats[sd.home ? "home" : "away"] = m;
       });
     }
+    // Baseball: every pitch (type, speed, where it crossed the plate, what
+    // came of it), every ball put in play (where it landed), every plate
+    // appearance's result, the pitchers and the lineups.
+    var bs = null;
+    if (l.sport === "baseball" && (d.plays || []).length) {
+      bs = { pitches: [], balls: [], pa: [], pitchers: { away: [], home: [] }, lineup: { away: [], home: [] }, names: {}, stats: {}, last: null };
+      var BALLISH = /^(ball|intent-ball|pitchout|hit-by-pitch|automatic-ball)/;
+      var NOTRES = /^(ball|strike|foul|start|end|play-result|intent|pitchout|automatic|no-pitch|mound|pickoff)/;
+      (d.boxscore && d.boxscore.players || []).forEach(function (t) {
+        var sd = side[String((t.team || {}).id)]; if (!sd) return; sd = sd.home ? "home" : "away";
+        (t.statistics || []).forEach(function (g) {
+          var lab = g.labels || g.names || [];
+          (g.athletes || []).forEach(function (a) {
+            var id = String((a.athlete || {}).id || ""); if (!id) return;
+            bs.names[id] = (a.athlete.shortName || a.athlete.displayName || "").replace(/^\w\. /, "");
+            var stat = {}; lab.forEach(function (k, i) { stat[k] = (a.stats || [])[i]; });
+            if (g.type === "batting") bs.lineup[sd].push({ id: id, order: +a.batOrder || 0, pos: ((a.position || {}).abbreviation) || "", sub: a.starter === false, stat: stat });
+            else if (g.type === "pitching") bs.pitchers[sd].push({ id: id, stat: stat });
+          });
+        });
+      });
+      var pcount = {};
+      d.plays.forEach(function (pp) {
+        var ty = pp.type || {}, tt = ty.type || "", per = pp.period || {}, inn = +per.number || 1, bot = /^bot/i.test(per.type || "");
+        var bat = bot ? "home" : "away", fld = bot ? "away" : "home";
+        var who = {}; (pp.participants || []).forEach(function (x) { if (x.athlete) who[x.type] = String(x.athlete.id); });
+        if (pp.summaryType === "P" && pp.pitchCoordinate) {
+          var pid = who.pitcher || ""; pcount[pid] = (pcount[pid] || 0) + 1;
+          var res = BALLISH.test(tt) ? "ball" : tt === "strike-looking" ? "called" : /^strike/.test(tt) ? "swing" : /^foul/.test(tt) ? "foul" : "play";
+          bs.pitches.push({ pid: pid, bid: who.batter || "", side: fld, kind: (pp.pitchType || {}).abbreviation || "", kname: (pp.pitchType || {}).text || "",
+            v: +pp.pitchVelocity || null, x: +pp.pitchCoordinate.x, y: +pp.pitchCoordinate.y, res: res, inn: inn, n: pcount[pid] });
+          if (pp.hitCoordinate && !NOTRES.test(tt)) {
+            var hitT = /^(single|double|triple|home-run|ground-rule)/.test(tt);
+            bs.balls.push({ bid: who.batter || "", side: bat, x: +pp.hitCoordinate.x, y: +pp.hitCoordinate.y, traj: pp.trajectory || "", what: ty.text || "", hit: hitT, hr: tt === "home-run", inn: inn });
+          }
+        }
+        if (tt === "play-result") {
+          var alt = pp.alternativeType || {};
+          bs.pa.push({ bid: who.batter || "", side: bat, inn: inn, code: paCode(alt, pp.text || ""), hit: /^(single|double|triple|home-run)/.test(alt.type || ""), text: pp.text || "", rbi: +pp.scoreValue || 0 });
+        }
+        if (pp.outs != null && (pp.summaryType === "P" || tt === "play-result" || tt === "start-batterpitcher")) {
+          bs.last = { inn: inn, bot: bot, outs: +pp.outs, b: (pp.resultCount || {}).balls, s: (pp.resultCount || {}).strikes,
+            on: [!!pp.onFirst, !!pp.onSecond, !!pp.onThird], batter: who.batter || "", pitcher: who.pitcher || "", pc: pcount[who.pitcher || ""] || 0, end: tt === "play-result" || /^end/.test(tt) };
+        }
+      });
+      ((d.boxscore || {}).teams || []).forEach(function (t) {
+        var sd = side[String((t.team || {}).id)]; if (!sd) return;
+        var m = {}; (t.statistics || []).forEach(function (g) { (g.stats || []).forEach(function (x) { var k = g.name === "batting" ? x.name : g.name + ":" + x.name; m[k] = x.displayValue; }); });
+        m.errors = m["fielding:errors"]; m.pitchesThrown = m["pitching:pitches"] || null;
+        bs.stats[sd.home ? "home" : "away"] = m;
+      });
+      bs.lineup.away.sort(function (a, b) { return a.order - b.order; }); bs.lineup.home.sort(function (a, b) { return a.order - b.order; });
+    }
     var st = ((comp.status || {}).type || {});
     // Headlines for this game: ESPN's recap once there is one, then the
     // league's news that names either team. Highlight clips are left out.
@@ -878,7 +996,8 @@ header { view-transition-name: masthead; }
     arts.filter(function (a) { return a.type === "Recap"; }).forEach(function (a) { addNews(a, true); });
     if (d.article && d.article.headline) addNews(d.article, true);
     arts.sort(function (x, y) { return Date.parse(y.published || 0) - Date.parse(x.published || 0); }).forEach(function (a) { addNews(a, false); });
-    return { state: st.state, detail: st.shortDetail, teams: teams, plays: plays, drives: drives, espn: espn, bb: bb, hk: hk, news: news.slice(0, 5), nick: nick,
+    return { state: st.state, detail: st.shortDetail, teams: teams, plays: plays, drives: drives, espn: espn, bb: bb, hk: hk, bs: bs, news: news.slice(0, 5), nick: nick,
+      nickBy: (comp.competitors || []).reduce(function (m, c) { var t = c.team || {}; m[c.homeAway === "home" ? "home" : "away"] = t.name || t.shortDisplayName; return m; }, {}),
       tid: (comp.competitors || []).map(function (c) { return String((c.team || {}).id || ""); }).filter(Boolean) };
   }
 
@@ -1020,7 +1139,7 @@ header { view-transition-name: masthead; }
   // Where in the game a scoring play fell, on the same 0..1-per-regulation
   // axis as the margin chart.
   function playProgress(l, pl) {
-    if (l.innings) return (pl.per - 1 + (/^bot/i.test(pl.half) ? 0.75 : 0.25)) / l.n;
+    if (l.innings) return (pl.per - 1 + (/^bot/i.test(pl.half) ? 0.5 : 0) + (pl.o != null ? Math.min(3, pl.o) / 6 : 0.25)) / l.n;
     if (pl.clock == null) return null;
     return progress(l, { state: "in", period: pl.per, clock: pl.clock, detail: "" });
   }
@@ -1811,6 +1930,210 @@ header { view-transition-name: masthead; }
       ["hits", "hits"], ["blocked shots", "blockedShots"], ["takeaways", "takeaways"], ["giveaways", "giveaways", "", "low"], ["penalty minutes", "penaltyMinutes", "", "low"]], col, ab);
   }
 
+
+  // ---- Baseball -------------------------------------------------------------
+  // A game is a few hundred pitches. Shown here: the situation (live), the
+  // line score, every pitcher's pitches (where, what, how hard), where every
+  // ball in play went, and the scorebook, batter by batter.
+  var PITCH_COL = { FF: "#c4453a", FA: "#c4453a", SI: "#d9822b", FT: "#d9822b", FC: "#a8742a", SL: "#3b7dc4", ST: "#5aa3d6", SV: "#5aa3d6",
+    CU: "#7b4fa6", KC: "#9a6fc2", CS: "#7b4fa6", CH: "#3d9a5b", FS: "#277a4a", FO: "#277a4a", SC: "#3d9a5b", KN: "#888" };
+  var PITCH_NAME = { FF: "four-seam", FA: "fastball", SI: "sinker", FT: "two-seam", FC: "cutter", SL: "slider", ST: "sweeper", SV: "slurve", CU: "curve",
+    KC: "knuckle curve", CS: "slow curve", CH: "changeup", FS: "splitter", FO: "forkball", SC: "screwball", KN: "knuckleball" };
+  function pitchCol(k) { var c = PITCH_COL[k]; return c ? css(readable(rgbOf(c), rgbOf(pal().bg) || [255, 255, 248])) : pal().gray; }
+  // ESPN's pitch locations are in a box about 250 across, seen from behind
+  // the plate; the strike zone sits near x 84-138, y 145-197 (taken from
+  // where umpires call strikes).
+  var ZONE = { x0: 84, x1: 138, y0: 145, y1: 197 }, ZWIN = { x0: 34, x1: 188, y0: 102, y1: 252 };
+  function drawZone(canvas, pitches, sel) {
+    var sc = sizeCanvas(canvas); if (!sc) return;
+    var g = sc.g, W = sc.w, H = sc.h, p = pal(), k = Math.min(W / (ZWIN.x1 - ZWIN.x0), H / (ZWIN.y1 - ZWIN.y0));
+    var ox = (W - (ZWIN.x1 - ZWIN.x0) * k) / 2, oy = (H - (ZWIN.y1 - ZWIN.y0) * k) / 2;
+    var X = function (x) { return ox + (Math.max(ZWIN.x0, Math.min(ZWIN.x1, x)) - ZWIN.x0) * k; }, Y = function (y) { return oy + (Math.max(ZWIN.y0, Math.min(ZWIN.y1, y)) - ZWIN.y0) * k; };
+    g.strokeStyle = p.ink; g.lineWidth = 1; g.strokeRect(Math.round(X(ZONE.x0)) + 0.5, Math.round(Y(ZONE.y0)) + 0.5, Math.round((ZONE.x1 - ZONE.x0) * k), Math.round((ZONE.y1 - ZONE.y0) * k));
+    g.strokeStyle = alpha(p.rule, 0.7);
+    for (var i = 1; i < 3; i++) {
+      var xx = Math.round(X(ZONE.x0 + (ZONE.x1 - ZONE.x0) * i / 3)) + 0.5, yy = Math.round(Y(ZONE.y0 + (ZONE.y1 - ZONE.y0) * i / 3)) + 0.5;
+      g.beginPath(); g.moveTo(xx, Y(ZONE.y0)); g.lineTo(xx, Y(ZONE.y1)); g.moveTo(X(ZONE.x0), yy); g.lineTo(X(ZONE.x1), yy); g.stroke();
+    }
+    // home plate, below the zone
+    var px = X((ZONE.x0 + ZONE.x1) / 2), pw = (ZONE.x1 - ZONE.x0) * k * 0.5, py = Math.min(H - 8, Y(ZONE.y1) + 16);
+    g.strokeStyle = p.gray; g.beginPath(); g.moveTo(px - pw, py); g.lineTo(px + pw, py); g.lineTo(px + pw, py + 3); g.lineTo(px, py + 7); g.lineTo(px - pw, py + 3); g.closePath(); g.stroke();
+    var r = Math.max(2.2, Math.min(3.4, k * 1.3));
+    pitches.forEach(function (q) {
+      var dim = sel && sel !== q.kind, c = dim ? alpha(p.gray, 0.25) : pitchCol(q.kind);
+      g.beginPath(); g.arc(X(q.x), Y(q.y), r, 0, Math.PI * 2);
+      if (q.res === "ball") { g.strokeStyle = c; g.lineWidth = 1.2; g.stroke(); } else { g.fillStyle = c; g.fill(); }
+    });
+  }
+  // Speed, pitch by pitch: every pitch a dot in its type's colour; the
+  // line follows the hardest pitch type, so tiring shows as a sag.
+  function drawVelo(canvas, pitches, sel) {
+    var sc = sizeCanvas(canvas); if (!sc) return;
+    var g = sc.g, W = sc.w, H = sc.h, p = pal(), vs = pitches.filter(function (q) { return q.v; });
+    if (!vs.length) return;
+    var lo = Math.floor(Math.min.apply(null, vs.map(function (q) { return q.v; })) / 5) * 5, hi = Math.ceil(Math.max.apply(null, vs.map(function (q) { return q.v; })) / 5) * 5 || lo + 5;
+    if (hi === lo) hi = lo + 5;
+    var pad = { l: 26, r: 4, t: 6, b: 14 }, n = pitches.length;
+    var X = function (i) { return pad.l + (n < 2 ? 0.5 : i / (n - 1)) * (W - pad.l - pad.r); }, Y = function (v) { return pad.t + (hi - v) / (hi - lo) * (H - pad.t - pad.b); };
+    g.font = "11px " + DATA; g.fillStyle = p.gray; g.textAlign = "right"; g.textBaseline = "middle";
+    [lo, hi].forEach(function (v) { g.fillText(String(v), pad.l - 4, Y(v)); g.strokeStyle = alpha(p.rule, 0.6); g.lineWidth = 1; g.beginPath(); g.moveTo(pad.l, Math.round(Y(v)) + 0.5); g.lineTo(W - pad.r, Math.round(Y(v)) + 0.5); g.stroke(); });
+    g.textAlign = "left"; g.textBaseline = "alphabetic"; g.fillText("pitch 1", pad.l, H - 2); g.textAlign = "right"; g.fillText(String(n), W - pad.r, H - 2);
+    var avg = {}; vs.forEach(function (q) { (avg[q.kind] = avg[q.kind] || []).push(q.v); });
+    var top = Object.keys(avg).sort(function (a, b) { var m = function (k) { return avg[k].reduce(function (x, y) { return x + y; }, 0) / avg[k].length; }; return m(b) - m(a); })[0];
+    var hard = []; pitches.forEach(function (q, i) { if (q.kind === top && q.v) hard.push([X(i), q.v]); });
+    if (hard.length > 3) {   // a running mean of the hardest pitch, five at a time
+      g.strokeStyle = alpha(pitchCol(top), 0.8); g.lineWidth = 1.4; g.beginPath();
+      hard.forEach(function (h0, i) { var w = hard.slice(Math.max(0, i - 2), i + 3), m = w.reduce(function (a, b) { return a + b[1]; }, 0) / w.length; if (i) g.lineTo(h0[0], Y(m)); else g.moveTo(h0[0], Y(m)); });
+      g.stroke();
+    }
+    pitches.forEach(function (q, i) { if (!q.v) return; var dim = sel && sel !== q.kind; g.fillStyle = dim ? alpha(p.gray, 0.25) : pitchCol(q.kind); g.fillRect(X(i) - 1.2, Y(q.v) - 1.2, 2.4, 2.4); });
+  }
+  // The field from above, home plate at the bottom: where each ball in play
+  // came down. Hits filled in the batting team's colour, outs as grey
+  // rings; a home run is a diamond beyond the fence.
+  var HOME = { x: 125, y: 208 };
+  function drawSpray(canvas, balls, col) {
+    var sc = sizeCanvas(canvas); if (!sc) return;
+    var g = sc.g, W = sc.w, H = sc.h, p = pal(), R = 176, k = Math.min(W / (2 * R * 0.78 + 20), H / (R + 18));
+    var X = function (x) { return W / 2 + (x - HOME.x) * k; }, Y = function (y) { return H - 8 - (HOME.y - y) * k; };
+    var hx = X(HOME.x), hy = Y(HOME.y), d = Math.PI / 4;
+    g.strokeStyle = alpha(p.rule, 0.9); g.lineWidth = 1;
+    g.beginPath(); g.moveTo(hx, hy); g.lineTo(hx - Math.sin(d) * R * k, hy - Math.cos(d) * R * k); g.moveTo(hx, hy); g.lineTo(hx + Math.sin(d) * R * k, hy - Math.cos(d) * R * k); g.stroke();
+    g.beginPath(); g.arc(hx, hy, R * k, -Math.PI / 2 - d, -Math.PI / 2 + d); g.stroke();
+    g.beginPath(); g.arc(hx, hy, 66 * k, -Math.PI / 2 - d - 0.08, -Math.PI / 2 + d + 0.08); g.stroke();   // the infield's grass line
+    var b = 38 * k;   // the diamond, ninety feet a side
+    g.beginPath(); g.moveTo(hx, hy); g.lineTo(hx + b * Math.SQRT1_2, hy - b * Math.SQRT1_2); g.lineTo(hx, hy - 2 * b * Math.SQRT1_2); g.lineTo(hx - b * Math.SQRT1_2, hy - b * Math.SQRT1_2); g.closePath(); g.stroke();
+    balls.slice().sort(function (a, b2) { return a.hit - b2.hit; }).forEach(function (q) {
+      var x = X(q.x), y = Y(q.y);
+      if (q.hr) { g.fillStyle = col; g.beginPath(); g.moveTo(x, y - 5); g.lineTo(x + 5, y); g.lineTo(x, y + 5); g.lineTo(x - 5, y); g.closePath(); g.fill(); return; }
+      g.beginPath(); g.arc(x, y, q.hit ? 3.6 : 3, 0, Math.PI * 2);
+      if (q.hit) { g.fillStyle = col; g.fill(); } else { g.strokeStyle = alpha(p.gray, 0.85); g.lineWidth = 1.2; g.stroke(); }
+    });
+  }
+  // The diamond, live: who's on, how many out, and the count.
+  function diamondSvg(on, outs, col) {
+    var NS = "http://www.w3.org/2000/svg", sv = document.createElementNS(NS, "svg"), P = pal();
+    sv.setAttribute("viewBox", "0 0 64 52"); sv.setAttribute("width", "64"); sv.setAttribute("height", "52"); sv.setAttribute("aria-hidden", "true");
+    [[46, 26], [32, 12], [18, 26]].forEach(function (b, i) {
+      var r = document.createElementNS(NS, "rect");
+      r.setAttribute("x", b[0] - 6); r.setAttribute("y", b[1] - 6); r.setAttribute("width", 12); r.setAttribute("height", 12); r.setAttribute("transform", "rotate(45 " + b[0] + " " + b[1] + ")");
+      r.setAttribute("fill", on[i] ? col : "none"); r.setAttribute("stroke", on[i] ? col : P.gray); r.setAttribute("stroke-width", "1.4"); sv.appendChild(r);
+    });
+    var hp = document.createElementNS(NS, "path"); hp.setAttribute("d", "M27 40h10v4l-5 4-5-4z"); hp.setAttribute("fill", "none"); hp.setAttribute("stroke", P.gray); sv.appendChild(hp);
+    return sv;
+  }
+  function renderBaseball(l, ev, bx, tc, away, home, state) {
+    var ids = ["dbase", "dline", "dpitch", "dspray", "dcard"], bs = bx && bx.bs;
+    if (l.sport !== "baseball") { ids.forEach(function (i) { var e = $(i); if (e && e.childNodes.length) { e.className = ""; e.replaceChildren(); } }); return; }
+    var col = function (sd) { return tc ? tc[sd] : pal().ink; }, ab = function (sd) { return (sd === "home" ? home : away).abbr || ""; };
+    var nm = function (id) { return (bs && bs.names[id]) || ""; };
+    // the situation, live
+    var be = $("dbase"), sit = ev && ev.bsit, lst = bs && bs.last;
+    if (state === "in" && (sit || lst)) {
+      var on = sit ? sit.on : lst.on, outs = sit ? sit.o : lst.outs, bb = sit ? sit.b : lst.b, ss = sit ? sit.s : lst.s;
+      var batSide = lst ? (lst.bot ? "home" : "away") : /^bot/i.test(ev.detail || "") ? "home" : "away";
+      var batter = (sit && sit.batter) || (lst && nm(lst.batter)) || "", pitcher = (sit && sit.pitcher) || (lst && nm(lst.pitcher)) || "";
+      be.className = "dbase";
+      be.replaceChildren(diamondSvg(on, outs, col(batSide)),
+        h("div", { class: "bcount" }, [h("span", { class: "bn", text: (bb || 0) + "–" + (ss || 0) }), h("span", { class: "bl", text: "count" })]),
+        h("div", { class: "bouts" }, [h("span", { class: "dots" }, [0, 1, 2].map(function (i) { return h("i", { class: i < outs ? "on" : "" }); })), h("span", { class: "bl", text: outs === 1 ? "1 out" : outs + " out" })]),
+        h("div", { class: "bwho" }, [batter ? h("span", null, [h("b", { style: "color:" + col(batSide), text: batter }), " batting"]) : "",
+          pitcher ? h("span", null, [h("b", { text: pitcher }), " pitching" + (lst && lst.pc ? ", " + lst.pc + " pitches" : "")]) : ""]));
+    } else if (be.childNodes.length) { be.className = ""; be.replaceChildren(); }
+    // the line score
+    var le = $("dline"), la = (away.ls || []), lh = (home.ls || []);
+    if (ev && state !== "pre" && (la.length || lh.length)) {
+      var n = Math.max(9, la.length, lh.length), cur = state === "in" ? (+ev.period || 0) : 0, bot = /^bot|^mid|^end/i.test(ev.detail || "");
+      var st2 = (bs && bs.stats) || {};
+      var row = function (sd, ls) {
+        var t = sd === "home" ? home : away, cells = [h("th", { scope: "row", class: "tn", style: "color:" + col(sd), text: t.abbr || "" })];
+        for (var i = 0; i < n; i++) {
+          var v = ls[i], played = v != null && !(sd === "home" && i + 1 === cur && !bot);
+          cells.push(h("td", { class: (v > 0 ? "r" : "") + (i + 1 === cur ? " now" : ""), text: played ? String(v) : i + 1 > (cur || n) || state === "post" ? (state === "post" && sd === "home" && i >= ls.length ? "x" : "") : "" }));
+        }
+        var S = st2[sd] || {};
+        cells.push(h("td", { class: "tot", text: String(t.score != null ? t.score : "") }), h("td", { class: "tot2", text: S.hits != null ? S.hits : "" }), h("td", { class: "tot2", text: S.errors != null ? S.errors : "" }));
+        return h("tr", null, cells);
+      };
+      var head = [h("th", { scope: "col", text: "" })];
+      for (var i = 1; i <= n; i++) head.push(h("th", { scope: "col", class: i === cur ? "now" : null, text: String(i) }));
+      head.push(h("th", { scope: "col", class: "tot", text: "R" }), h("th", { scope: "col", class: "tot2", text: "H" }), h("th", { scope: "col", class: "tot2", text: "E" }));
+      le.className = "dline";
+      le.replaceChildren(h("div", { class: "scroll" }, [h("table", { class: "linescore" }, [h("thead", null, [h("tr", null, head)]), h("tbody", null, [row("away", la), row("home", lh)])])]));
+    } else if (le.childNodes.length) { le.className = ""; le.replaceChildren(); }
+    if (!bs) { ["dpitch", "dspray", "dcard"].forEach(function (i) { var e = $(i); if (e.childNodes.length) { e.className = ""; e.replaceChildren(); } }); fillDuel($("dduel"), null, null); return; }
+    // the pitchers
+    var pe = $("dpitch"), cards = [];
+    ["away", "home"].forEach(function (sd) {
+      var staff = bs.pitchers[sd].filter(function (q) { return bs.pitches.some(function (x) { return x.pid === q.id; }); });
+      if (!staff.length) return;
+      cards.push(h("h4", { class: "bsub", style: "color:" + col(sd), text: ab(sd) + " pitching" }));
+      staff.forEach(function (pt) {
+        var mine = bs.pitches.filter(function (x) { return x.pid === pt.id; }), S = pt.stat || {};
+        var mix = {}; mine.forEach(function (x) { var m = mix[x.kind] || (mix[x.kind] = { n: 0, v: 0, vn: 0, str: 0 }); m.n++; if (x.v) { m.v += x.v; m.vn++; } if (x.res !== "ball") m.str++; });
+        var kinds = Object.keys(mix).filter(Boolean).sort(function (a, b) { return mix[b].n - mix[a].n; });
+        var strikes = mine.filter(function (x) { return x.res !== "ball"; }).length, top = Math.max.apply(null, mine.map(function (x) { return x.v || 0; }));
+        var zc = h("canvas", { class: "zone", "aria-label": nm(pt.id) + "'s pitches at the plate" }), vc = h("canvas", { class: "velo", "aria-label": nm(pt.id) + "'s speed, pitch by pitch" });
+        var sel = { k: null };
+        var draw = function () { drawZone(zc, mine, sel.k); drawVelo(vc, mine, sel.k); };
+        var mixEl = h("div", { class: "mix" }, kinds.map(function (k2) {
+          var m = mix[k2], rowEl = h("button", { type: "button", class: "mixr", title: "Pick out " + (PITCH_NAME[k2] || k2) }, [
+            h("span", { class: "mk", style: "color:" + pitchCol(k2), text: PITCH_NAME[k2] || k2 }),
+            h("span", { class: "mb" }, [h("i", { style: "width:" + (m.n / mine.length * 100).toFixed(1) + "%;background:" + pitchCol(k2) })]),
+            h("span", { class: "mp", text: Math.round(m.n / mine.length * 100) + "%" }),
+            h("span", { class: "mv", text: m.vn ? (m.v / m.vn).toFixed(1) : "" })]);
+          rowEl.addEventListener("click", function () { sel.k = sel.k === k2 ? null : k2; mixEl.querySelectorAll(".mixr").forEach(function (b) { b.classList.toggle("on", b === rowEl && !!sel.k); }); draw(); });
+          return rowEl;
+        }));
+        schedDraw(draw); revealCanvas(zc, rvKey("zone-" + pt.id), "fade"); revealCanvas(vc, rvKey("velo-" + pt.id), "lr");
+        cards.push(h("div", { class: "pcard" }, [
+          h("div", { class: "ph" }, [h("b", { text: nm(pt.id) }), h("span", { class: "pl", text: [S.IP ? S.IP + " IP" : "", S.H != null ? S.H + " H" : "", S.R != null ? S.R + " R" : "", S.BB != null ? S.BB + " BB" : "", S.K != null ? S.K + " K" : ""].filter(Boolean).join(", ") + " · " + mine.length + " pitches, " + strikes + " strikes" + (top ? ", top " + top : "") })]),
+          h("div", { class: "pbody" }, [zc, h("div", { class: "pside" }, [vc, mixEl])])]));
+      });
+    });
+    if (cards.length) {
+      pe.className = "dpitch";
+      pe.replaceChildren.apply(pe, [h("h3", null, ["Pitching", h("span", { class: "c", text: " every pitch where it crossed the plate, from behind the catcher; filled were strikes, rings were balls. Speed pitch by pitch beside it, the line following the hardest pitch. Tap a pitch type to pick it out." })])].concat(cards));
+    } else if (pe.childNodes.length) { pe.className = ""; pe.replaceChildren(); }
+    // where the balls in play went
+    var se = $("dspray");
+    if (bs.balls.length) {
+      var figs = ["away", "home"].map(function (sd) {
+        var mine = bs.balls.filter(function (q) { return q.side === sd; }), hits = mine.filter(function (q) { return q.hit; }).length;
+        var cv = h("canvas", { class: "spray", "aria-label": ab(sd) + " balls in play" });
+        schedDraw(function () { drawSpray(cv, mine, col(sd)); }); revealCanvas(cv, rvKey("spray-" + sd), "fade");
+        return h("figure", { class: "sprayf" }, [cv, h("figcaption", null, [h("b", { style: "color:" + col(sd), text: ab(sd) }), " " + mine.length + " in play, " + hits + (hits === 1 ? " hit" : " hits")])]);
+      });
+      se.className = "dspray";
+      se.replaceChildren(h("h3", null, ["Balls in play", h("span", { class: "c", text: " where each landed or was fielded; hits filled, outs as rings, home runs as diamonds" })]), h("div", { class: "sprays" }, figs));
+    } else if (se.childNodes.length) { se.className = ""; se.replaceChildren(); }
+    // the scorebook: each batter's plate appearances, inning by inning
+    var ce = $("dcard"), books = [];
+    ["away", "home"].forEach(function (sd) {
+      var lu = bs.lineup[sd]; if (!lu.length) return;
+      var n2 = Math.max(9, Math.max.apply(null, bs.pa.map(function (q) { return q.inn; }).concat([0])));
+      var headC = [h("th", { scope: "col", class: "pl", style: "color:" + col(sd), text: ab(sd) })];
+      for (var i2 = 1; i2 <= n2; i2++) headC.push(h("th", { scope: "col", text: String(i2) }));
+      headC.push(h("th", { scope: "col", class: "tot", text: "H-AB" }));
+      var rows = lu.map(function (b) {
+        var cells = [h("td", { class: "pl" + (b.sub ? " sub" : "") }, [h("span", { class: "ord", text: b.sub ? "" : String(b.order) }), (b.sub ? "↳ " : "") + nm(b.id), h("span", { class: "pos", text: " " + b.pos.toLowerCase() })])];
+        for (var i3 = 1; i3 <= n2; i3++) {
+          var pas = bs.pa.filter(function (q) { return q.bid === b.id && q.inn === i3; });
+          cells.push(h("td", { class: "pa" }, pas.map(function (q) { return h("span", { class: q.hit ? "hit" : /^(BB|IBB|HBP)$/.test(q.code) ? "walk" : "", title: q.text, style: q.hit ? "color:" + col(sd) : null, text: q.code + (q.rbi ? "•".repeat(Math.min(4, q.rbi)) : "") }); })));
+        }
+        cells.push(h("td", { class: "tot", text: (b.stat["H-AB"] || "") }));
+        return h("tr", null, cells);
+      });
+      books.push(h("div", { class: "scroll" }, [h("table", { class: "book" }, [h("thead", null, [h("tr", null, headC)]), h("tbody", null, rows)])]));
+    });
+    if (books.length) {
+      ce.className = "dcard";
+      ce.replaceChildren.apply(ce, [h("h3", null, ["Scorebook", h("span", { class: "c", text: " every plate appearance, inning by inning: hits in colour, K a strikeout swinging, ꓘ looking, a dot for each run driven in" })])].concat(books));
+    } else if (ce.childNodes.length) { ce.className = ""; ce.replaceChildren(); }
+    fillDuel($("dduel"), bs.stats.away, bs.stats.home, [["hits", "hits"], ["home runs", "homeRuns"], ["walks", "walks"], ["strikeouts", "strikeouts", "", "low"],
+      ["stolen bases", "stolenBases"], ["left on base", "runnersLeftOnBase", "", "low"], ["errors", "errors", "", "low"], ["pitches seen", "pitches"]], col, ab);
+  }
+
   // ---- Basketball -------------------------------------------------------
   // Runs: points scored by one side with nothing back, RUN_MIN or more;
   // the three biggest are marked on the margin chart.
@@ -2312,6 +2635,22 @@ header { view-transition-name: masthead; }
   function sinceSeen(c) {
     if (!io || matchMedia("(prefers-reduced-motion: reduce)").matches) return 1e9;
     var t0 = seenAt.get(c.dataset.k); return t0 == null ? 0 : Math.max(0, Date.now() - t0);
+  }
+  // A plate appearance in scorebook shorthand. A backwards K is a called
+  // third strike.
+  function paCode(alt, text) {
+    var t = (alt.type || "").replace(/-overturned$/, ""), tx = text.toLowerCase();
+    if (/double play/.test(tx)) return "DP";
+    var M = { "strike-looking": "ꓘ", "strike-swinging": "K", "strikeout": "K", single: "1B", double: "2B", triple: "3B", "home-run": "HR", walk: "BB", "intentional-walk": "IBB",
+      "hit-by-pitch": "HBP", "ground-out": "GO", "fly-out": "FO", "line-out": "LO", "pop-out": "PO", "foul-out": "FO", "sacrifice-fly": "SF", "sac-fly": "SF", "sacrifice-bunt": "SH", "sac-bunt": "SH",
+      "bunt-ground-out": "GO", "fielders-choice": "FC", "ground-rule-double": "2B" };
+    if (M[t]) return M[t];
+    if (/error/.test(t) || /on an error|error by/.test(tx)) return "E";
+    if (/fielder'?s choice/.test(tx)) return "FC";
+    if (/walk/.test(tx)) return "BB";
+    if (/struck out looking/.test(tx)) return "ꓘ";
+    if (/struck out/.test(tx)) return "K";
+    return (alt.abbreviation || "·").slice(0, 3);
   }
   function lastStep(pts) { for (var i = pts.length - 1; i > 0; i--) if (pts[i].h - pts[i].a !== pts[i - 1].h - pts[i - 1].a) return i; return -1; }
   var STEP_MS = 700;
@@ -3375,8 +3714,8 @@ header { view-transition-name: masthead; }
     return tn.list;
   }
   function nickOf(t, bx) {
-    var n = bx && bx.nick, i = t && t.home ? 1 : 0;
-    return (n && n.length === 2 && n[t && t.home ? 1 : 0]) || t.name || t.abbr || "";
+    var n = bx && bx.nickBy;   // by home and away: ESPN doesn't list the teams in a fixed order
+    return (n && n[t && t.home ? "home" : "away"]) || t.name || t.abbr || "";
   }
   function timePhrase(l, ev) {
     var d = String(ev.detail || ""), m = d.match(/^\s*([\d:.]+)\s*-\s*(.+)$/);
@@ -3610,7 +3949,7 @@ header { view-transition-name: masthead; }
     var bx = box.data;
     if (!$("dhead")) {
       d.append(h("button", { class: "back", type: "button", text: "← All games", onclick: function () { location.hash = ""; } }),
-        h("div", { class: "dnews", id: "dnews", "aria-live": "polite" }), h("div", { id: "dhead" }), h("div", { id: "dfouls" }), h("div", { id: "dfield" }), h("div", { id: "dwhere" }), h("div", { id: "driver" }), h("div", { id: "dpress" }), h("div", { id: "ddrives" }), h("div", { id: "dduel" }), h("div", { id: "dshots" }), h("div", { id: "dhot" }), h("div", { id: "dplays" }), h("div", { class: "markets", id: "dmarkets" }), h("p", { class: "dnote", id: "dnote" }), h("div", { class: "teams-box", id: "dtables" }));
+        h("div", { class: "dnews", id: "dnews", "aria-live": "polite" }), h("div", { id: "dhead" }), h("div", { id: "dfouls" }), h("div", { id: "dfield" }), h("div", { id: "dbase" }), h("div", { id: "dline" }), h("div", { id: "dwhere" }), h("div", { id: "driver" }), h("div", { id: "dpress" }), h("div", { id: "dpitch" }), h("div", { id: "dspray" }), h("div", { id: "dcard" }), h("div", { id: "ddrives" }), h("div", { id: "dduel" }), h("div", { id: "dshots" }), h("div", { id: "dhot" }), h("div", { id: "dplays" }), h("div", { class: "markets", id: "dmarkets" }), h("p", { class: "dnote", id: "dnote" }), h("div", { class: "teams-box", id: "dtables" }));
       renderMarkets();
     }
     var s = ev ? sides(ev) : null, bt = (bx && bx.teams) || [];
@@ -3706,6 +4045,7 @@ header { view-transition-name: masthead; }
     } else { de.className = ""; de.replaceChildren(); }
     renderBasketball(l, ev, bx, tc, away, home, state);
     renderHockey(l, ev, bx, tc, away, home, state);
+    renderBaseball(l, ev, bx, tc, away, home, state);
     var note = $("dnote");
     note.className = "dnote" + (box.error ? " err" : "");
     if (box.error) note.textContent = "Couldn't load the box score: " + box.error;

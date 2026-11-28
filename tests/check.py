@@ -160,6 +160,30 @@ def F1LAPS(off):
 F1PITS = {"MRData": {"RaceTable": {"Races": [{"PitStops": [{"driverId": "antonelli", "lap": "12", "stop": "1", "duration": "22.1"}, {"driverId": "russell", "lap": "14", "stop": "1", "duration": "23.0"}]}]}}}
 LAPREQS = []
 
+# A real MLB game, captured from ESPN (MIL at TB, 28 Oct 2026), dated
+# today; and the same game cut off in the top of the 7th, as if live.
+_MLB = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "fixtures", "mlb.json")))
+def _mlb_ev(id, state, detail, period, ls_cut=None, scores=None, sit=None):
+    e = json.loads(json.dumps(_MLB["ev"])); e["id"] = id; e["date"] = iso(midnight + 120 if state == "post" else start)
+    e["status"] = {"clock": 0, "period": period, "type": {"state": state, "shortDetail": detail, "detail": detail}}
+    c = e["competitions"][0]
+    if sit: c["situation"] = sit
+    for x in c["competitors"]:
+        if ls_cut is not None:
+            x["linescores"] = x["linescores"][:ls_cut[x["homeAway"]]]
+            x["score"] = str(scores[x["homeAway"]])
+    return e
+_plays = _MLB["sum"]["plays"]
+_cut = next(i for i, q in enumerate(_plays) if (q.get("period") or {}).get("number") == 7) + 12
+_lastp = [q for q in _plays[:_cut] if q.get("outs") is not None][-1]
+_sit = {"balls": (_lastp.get("resultCount") or {}).get("balls", 0), "strikes": (_lastp.get("resultCount") or {}).get("strikes", 0), "outs": _lastp["outs"],
+        "onFirst": bool(_lastp.get("onFirst")), "onSecond": bool(_lastp.get("onSecond")), "onThird": bool(_lastp.get("onThird")),
+        "batter": {"athlete": {"shortName": "C. Yelich"}}, "pitcher": {"athlete": {"shortName": "S. Matz"}}}
+MLBSB = {"events": [_mlb_ev("801", "post", "Final", 9),
+    _mlb_ev("802", "in", "Top 7th", 7, {"away": 7, "home": 6}, {"away": _lastp["awayScore"], "home": _lastp["homeScore"]}, _sit)]}
+SUM801 = _MLB["sum"]
+SUM802 = dict(_MLB["sum"], plays=_plays[:_cut], winprobability=[w for w in _MLB["sum"]["winprobability"] if any(q["id"] == w["playId"] for q in _plays[:_cut])])
+
 async def route(r):
     u = r.request.url
     if u.startswith("http://localhost:%d" % PORT): return await r.continue_()
@@ -180,6 +204,9 @@ async def route(r):
     elif "drivers/hadjar.json" in u: body = DRVI
     elif "polymarket" in u: body = []
     elif "racing/f1/scoreboard" in u: body = F1EV
+    elif "baseball/mlb/scoreboard" in u: body = MLBSB
+    elif "summary?event=801" in u: body = SUM801
+    elif "summary?event=802" in u: body = SUM802
     elif "/laps.json" in u:
         LAPREQS.append(u); import urllib.parse as _up; body = F1LAPS(int(_up.parse_qs(_up.urlparse(u).query).get("offset", ["0"])[0]))
     elif "/pitstops.json" in u: body = F1PITS
@@ -350,6 +377,39 @@ async def main():
             check("Maple Leafs on the power play" in hk[3] and "Bruins lead Maple Leafs 2–1 in the 2nd" in hk[3], "the live headlines know the power play (%r)" % hk[3])
             n = await pg.evaluate("document.documentElement.scrollWidth - innerWidth")
             check(n <= 0, "the hockey page can't be pushed sideways (%dpx)" % n)
+            await pg.close()
+            print("MLB game, final, phone")
+            pg, errs = await page(b, 393, "#game-mlb-801", True)
+            check(not errs, "no script errors" + (": " + errs[0] if errs else ""))
+            await pg.wait_for_timeout(1500)
+            mb = await pg.evaluate("""(() => ({ zones: document.querySelectorAll('canvas.zone').length, velos: document.querySelectorAll('canvas.velo').length, sprays: document.querySelectorAll('canvas.spray').length,
+              line: (document.querySelector('table.linescore') || {}).textContent || '', book: document.querySelectorAll('table.book tbody tr').length, bookTxt: (document.querySelector('.dcard') || {}).textContent || '',
+              duel: document.querySelectorAll('.dduel .drow').length, plays: (document.querySelector('#dplays') || {}).textContent || '', cap: (document.querySelector('#driver') || {}).textContent || '',
+              mix: (document.querySelector('.pcard .mix') || {}).textContent || '', sideways: document.documentElement.scrollWidth - innerWidth }))()""")
+            check(mb["zones"] == 11 and mb["velos"] == 11, "a pitch chart and a speed chart for each of the 11 pitchers (%d, %d)" % (mb["zones"], mb["velos"]))
+            check("four-seam" in mb["mix"] and "%" in mb["mix"], "each pitcher's mix by type (%r)" % mb["mix"][:80])
+            check(mb["sprays"] == 2, "a spray chart for each side")
+            check("MIL" in mb["line"] and "TB" in mb["line"] and "R" in mb["line"], "the line score (%r)" % mb["line"][:80])
+            check(mb["book"] >= 18 and "ꓘ" in mb["bookTxt"] and "1B" in mb["bookTxt"], "the scorebook, a row for each batter (%d rows)" % mb["book"])
+            check(mb["duel"] == 8, "baseball team stats (%d rows)" % mb["duel"])
+            check("Pratt singled" in mb["plays"], "scoring plays from the play by play (%r)" % mb["plays"][:120])
+            check(mb["sideways"] <= 0, "the baseball page can't be pushed sideways (%dpx)" % mb["sideways"])
+            try:
+                await pg.wait_for_function("(%s)('%s')" % (DRAWN_JS, "canvas.zone"), timeout=5000); ok = True
+            except Exception: ok = False
+            check(ok, "the pitch charts are drawn")
+            if os.environ.get("SHOTS"):
+                for sel, nm in [(".pcard", "pcard"), (".dspray", "spray"), (".dcard", "book")]:
+                    await pg.evaluate("document.querySelector('%s').scrollIntoView({block: 'start'})" % sel); await pg.wait_for_timeout(1800)
+                    await pg.screenshot(path="/tmp/check-mlb-%s.png" % nm)
+            await pg.close()
+            print("MLB game, live, phone")
+            pg, errs = await page(b, 393, "#game-mlb-802", True)
+            check(not errs, "no script errors" + (": " + errs[0] if errs else ""))
+            await pg.wait_for_timeout(1200)
+            lv = await pg.evaluate("[(document.querySelector('.dbase') || {}).textContent || '', document.querySelectorAll('.dbase svg rect').length, (document.querySelector('#dnews .run') || {}).textContent || '']")
+            check("count" in lv[0] and "out" in lv[0] and "Yelich" in lv[0] and lv[1] == 3, "live: the diamond, the count, the outs, batter and pitcher (%r)" % lv[0])
+            check(("Brewers lead Rays" in lv[2] or "Brewers pull away from the Rays" in lv[2]) and "top of the 7th" in lv[2], "live baseball headline (%r)" % lv[2][:160])
             await pg.close()
             print("F1 race, phone")
             pg, errs = await page(b, 393, "#game-f1-701", True)
