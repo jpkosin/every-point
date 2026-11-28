@@ -359,6 +359,13 @@ async def main():
             except Exception: ok = False
             check(ok, "the lap chart and the gap chart are drawn")
             check(len(LAPREQS) == 2, "laps fetched a page at a time (%d pages)" % len(LAPREQS))
+            PXG = """(() => { const c = document.querySelector('canvas.gapchart'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i]) n++; return n })()"""
+            await pg.set_viewport_size({"width": 393, "height": 400}); await pg.evaluate("window.scrollTo(0, 0)"); await pg.wait_for_timeout(500)
+            await pg.evaluate("document.querySelector('canvas.gapchart').scrollIntoView({block: 'center'})"); await pg.wait_for_timeout(450)
+            g1 = await pg.evaluate(PXG); await pg.wait_for_timeout(2500); g2 = await pg.evaluate(PXG)
+            check(g1 < g2 * 0.9, "the gap lines trace in one car after another (%d then %d px)" % (g1, g2))
+            order = await pg.evaluate("[...document.querySelectorAll('#detail .racesessions > section h2, #detail .racetop, #detail .racechamp')].map(e => e.tagName === 'H2' ? e.textContent : e.className)")
+            check(order[0] == "Race" and order[1] == "The race, lap by lap" and order[-1] == "racechamp", "race page order: the race, then lap by lap, the championships last (%r)" % order)
             cap = await pg.evaluate("(document.querySelector('.racefigs') || {}).textContent || ''")
             check("2 in all" in cap, "pit stops counted (%r)" % cap[-200:])
             n = await pg.evaluate("document.documentElement.scrollWidth - innerWidth")
