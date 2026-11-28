@@ -1,0 +1,35 @@
+name: probe
+on: push
+jobs:
+  p:
+    if: github.ref == 'refs/heads/probe'
+    runs-on: ubuntu-latest
+    steps:
+      - shell: python
+        run: |
+          import json, urllib.request, collections
+          get = lambda u: json.loads(urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0"}), timeout=30).read())
+          S = "https://site.api.espn.com/apis/site/v2/sports/baseball/mlb/"
+          ev = None
+          for d in ["20261101", "20261031", "20261030", "20261028", "20261027", "20261025"]:
+              sb = get(S + "scoreboard?dates=" + d)
+              if sb.get("events"): ev = sb["events"][0]; print("DATE", d, ev["name"], ev["status"]["type"]["shortDetail"]); break
+          c = ev["competitions"][0]; print("COMP keys", list(c.keys())); print("situation", json.dumps(c.get("situation"))[:400])
+          print("competitor keys", list(c["competitors"][0].keys())); print("linescores", json.dumps(c["competitors"][0].get("linescores"))[:300]); print("statistics", json.dumps(c["competitors"][0].get("statistics"))[:600])
+          d = get(S + "summary?event=" + ev["id"]); print("SUMKEYS", list(d.keys()))
+          pl = d.get("plays", []); print("nplays", len(pl)); print("PLAYKEYS", sorted(set(k for p in pl for k in p)))
+          print("types", collections.Counter((p.get("type") or {}).get("text") for p in pl).most_common(40))
+          pitch = [p for p in pl if p.get("pitchVelocity")][:2]
+          for p in pitch: print("PITCH", json.dumps(p)[:1200])
+          hits = [p for p in pl if p.get("hitCoordinate")][:2]
+          for p in hits: print("HIT", json.dumps(p)[:1200])
+          ab = [p for p in pl if p.get("atBatId")][:1]; print("WP", len(d.get("winprobability") or []), json.dumps((d.get("winprobability") or [{}])[0])[:300])
+          bs = d.get("boxscore", {})
+          for t in bs.get("teams", [])[:1]:
+              for g in t.get("statistics", []): print("TEAMSTAT", g.get("name"), [(x.get("name"), x.get("displayValue")) for x in g.get("stats", [])][:30])
+          for t in bs.get("players", [])[:1]:
+              for g in t.get("statistics", []): print("PLAYERSTAT", g.get("type"), g.get("names") or g.get("labels"), json.dumps(g.get("athletes", [{}])[0])[:500])
+          print("atBats", json.dumps(d.get("atBats"))[:300] if d.get("atBats") else None)
+          print("header", json.dumps(d["header"]["competitions"][0].get("competitors", [{}])[0])[:600])
+          for k in ["pickcenter", "predictor", "seasonseries", "standings", "keyEvents", "videos", "leaders", "injuries", "against", "probables"]:
+              if k in d: print("HAS", k, json.dumps(d[k])[:300])
